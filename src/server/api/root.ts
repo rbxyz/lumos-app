@@ -1,4 +1,8 @@
 import { postRouter } from "~/server/api/routers/post";
+import { assetsRouter } from "~/server/api/routers/assets";
+import { walletsRouter } from "~/server/api/routers/wallets";
+import { positionsRouter } from "~/server/api/routers/positions";
+import { calculatorsRouter } from "~/server/api/routers/calculators";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 
 /**
@@ -8,6 +12,10 @@ import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
  */
 export const appRouter = createTRPCRouter({
 	post: postRouter,
+	assets: assetsRouter,
+	wallets: walletsRouter,
+	positions: positionsRouter,
+	calculators: calculatorsRouter,
 });
 
 // export type definition of API
