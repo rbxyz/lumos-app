@@ -61,7 +61,7 @@ function CalcFII() {
 			dividendoBase: divBase,
 			reinvestir,
 			qtdInicial,
-		}, { keepPreviousData: true });
+		});
 
 	const yoc = useMemo(() => (q.data ? q.data.yieldOnCostMensal : 0), [q.data]);
 
