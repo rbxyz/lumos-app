@@ -89,10 +89,11 @@ export const positionsRouter = createTRPCRouter({
 			}
 
 			// Dividends in period
+			const cutoffString = cutoff.toISOString().split('T')[0]; // Convert Date to YYYY-MM-DD string
 			const divs = await ctx.db
 				.select()
 				.from(dividends)
-				.where(and(eq(dividends.assetId, asset.id), gte(dividends.payDate, cutoff)));
+				.where(and(eq(dividends.assetId, asset.id), gte(dividends.payDate, cutoffString)));
 			const income = divs.reduce((a, d) => a + Number(d.valuePerShare) * quantity, 0);
 
 			// Mark-to-market
