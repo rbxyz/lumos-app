@@ -30,6 +30,12 @@ export const positionsRouter = createTRPCRouter({
 					.returning();
 				asset = created;
 			}
+
+			// Garantir que asset não é undefined
+			if (!asset) {
+				throw new Error(`Falha ao criar ou encontrar asset para ticker: ${t}`);
+			}
+
 			const [tx] = await ctx.db
 				.insert(transactions)
 				.values({
