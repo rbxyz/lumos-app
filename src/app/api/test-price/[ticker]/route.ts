@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
 	request: NextRequest,
-	{ params }: { params: { ticker: string } }
+	ctx: { params: Promise<{ ticker: string }> }
 ) {
+	const params = await ctx.params;
 	const ticker = params.ticker.toUpperCase();
-	
+
 	// Dados mockados para teste
 	const mockData = {
 		ticker,

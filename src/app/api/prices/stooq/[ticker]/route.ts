@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { StooqPriceFeed } from "~/server/providers/stooq";
 
-export async function GET(_req: NextRequest, ctx: { params: { ticker: string } }) {
-    const ticker = ctx.params.ticker.toUpperCase();
+export async function GET(_req: NextRequest, ctx: { params: Promise<{ ticker: string }> }) {
+    const params = await ctx.params;
+    const ticker = params.ticker.toUpperCase();
     const feed = new StooqPriceFeed();
     try {
         const price = await feed.getCurrentPrice(ticker);

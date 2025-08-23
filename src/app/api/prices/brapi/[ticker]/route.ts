@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BrapiPriceFeed } from "~/server/providers/brapi";
 
-export async function GET(_req: NextRequest, ctx: { params: { ticker: string } }) {
-    const ticker = ctx.params.ticker.toUpperCase();
+export async function GET(_req: NextRequest, ctx: { params: Promise<{ ticker: string }> }) {
+    const params = await ctx.params;
+    const ticker = params.ticker.toUpperCase();
     const feed = new BrapiPriceFeed();
     try {
         const price = await feed.getCurrentPrice(ticker);
