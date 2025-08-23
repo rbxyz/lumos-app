@@ -11,7 +11,7 @@ export function xirr(cashflows: { date: Date; amount: number }[]) {
 	if (cashflows.length === 0) return 0;
 	const toYearFrac = (d0: Date, d: Date) =>
 		(d.getTime() - d0.getTime()) / (365 * 24 * 3600 * 1000);
-	const t0 = cashflows[0].date;
+	const t0 = cashflows[0]?.date!;
 	let r = 0.15;
 	for (let i = 0; i < 100; i++) {
 		let f = 0,
