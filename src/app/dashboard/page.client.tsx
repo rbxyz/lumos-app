@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AssetQuickActions } from "~/app/_components/AssetQuickActions";
+import { AssetQuickActions, RealTimePriceManager } from "~/app/_components/AssetQuickActions";
 
 interface DashboardData {
 	investedTotal: number;
@@ -310,6 +310,18 @@ export default function DashboardPage({ data }: DashboardPageProps) {
 						}}
 					>
 						<AssetQuickActions />
+					</div>
+
+					<div
+						className="transition-all duration-150 ease-out"
+						style={{
+							transform: `scale(${cardScale})`,
+							transformOrigin: 'center center',
+							opacity: cardOpacity,
+							filter: `blur(${cardBlur}px)`
+						}}
+					>
+						<RealTimePriceManager />
 					</div>
 
 					<div className="grid grid-cols-1 gap-4 md:grid-cols-3 font-mono">

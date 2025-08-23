@@ -5,8 +5,9 @@ import { db } from "~/server/db";
 import { assets, quotes } from "~/server/db/schema";
 import { desc, eq } from "drizzle-orm";
 
-export async function GET(_req: NextRequest, ctx: { params: { ticker: string } }) {
-    const ticker = ctx.params.ticker.toUpperCase();
+export async function GET(_req: NextRequest, ctx: { params: Promise<{ ticker: string }> }) {
+    const params = await ctx.params;
+    const ticker = params.ticker.toUpperCase();
     const brapi = new BrapiPriceFeed();
     const stooq = new StooqPriceFeed();
     try {

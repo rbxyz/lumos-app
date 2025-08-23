@@ -402,6 +402,46 @@ export const assetsRouter = createTRPCRouter({
 			}
 			return { investedTotal, quantityTotal, mtmTotal, items };
 		}),
+
+	savedPrices: publicProcedure
+		.query(async ({ ctx }) => {
+			console.log("assets.savedPrices: fetching all saved prices");
+			const assets = await ctx.db.query.assets.findMany({
+				with: {
+					quotes: {
+						orderBy: [desc(quotes.date)],
+						limit: 1
+					}
+				}
+			});
+
+			const result = assets
+				.filter((asset: any) => asset.quotes && asset.quotes.length > 0)
+				.map((asset: any) => {
+					const latestQuote = asset.quotes[0];
+					if (!latestQuote) return null;
+
+					const price = Number(latestQuote.close);
+					const previousQuotes = asset.quotes.slice(1);
+					const previousPrice = previousQuotes.length > 0 ? Number(previousQuotes[0].close) : price;
+					const change = price - previousPrice;
+					const changePercent = previousPrice > 0 ? (change / previousPrice) * 100 : 0;
+
+					return {
+						ticker: asset.ticker,
+						price: price,
+						change: change,
+						changePercent: changePercent,
+						provider: latestQuote.provider,
+						lastUpdated: latestQuote.date,
+						type: asset.type
+					};
+				})
+				.filter(Boolean);
+
+			console.log("assets.savedPrices: found", result.length, "assets with prices");
+			return result;
+		}),
 });
 
 
