@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BrapiPriceFeed } from "~/server/providers/brapi";
-import { StooqPriceFeed } from "~/server/providers/stooq";
 import { db } from "~/server/db";
 import { assets, quotes } from "~/server/db/schema";
 import { desc, eq } from "drizzle-orm";
@@ -9,12 +8,9 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ ticker: st
     const params = await ctx.params;
     const ticker = params.ticker.toUpperCase();
     const brapi = new BrapiPriceFeed();
-    const stooq = new StooqPriceFeed();
     try {
         const p1 = await brapi.getCurrentPrice(ticker);
         if (p1) return NextResponse.json({ ok: true, provider: "brapi", ticker, price: p1 });
-        const p2 = await stooq.getCurrentPrice(ticker);
-        if (p2) return NextResponse.json({ ok: true, provider: "stooq", ticker, price: p2 });
     } catch { }
 
     // Fallback DB

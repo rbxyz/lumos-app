@@ -3,14 +3,12 @@ import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
 import { assets, dividends, quotes } from "~/server/db/schema";
 import { and, eq, desc, gte } from "drizzle-orm";
 import { BrapiDividendFeed, BrapiPriceFeed, BrapiSearchFeed } from "~/server/providers/brapi";
-import { StooqPriceFeed } from "~/server/providers/stooq";
 import { YahooPriceFeed } from "~/server/providers/yahoo";
 import { dy12m as dy12mCalc } from "~/server/lib/metrics";
 import { guessAssetTypeFromTicker } from "~/server/providers/types";
 import { env } from "~/env";
 
 const priceFeedPrimary = new BrapiPriceFeed();
-const priceFeedFallback = new StooqPriceFeed();
 const priceFeedYahoo = new YahooPriceFeed();
 const dividendFeed = new BrapiDividendFeed();
 const searchFeed = new BrapiSearchFeed();
@@ -128,14 +126,6 @@ export const assetsRouter = createTRPCRouter({
 
 			// Fallbacks gratuitos sem consumir cota da brapi
 			try {
-				console.log("assets.currentPrice: falling back to stooq");
-				const stooq = await priceFeedFallback.getCurrentPrice(t);
-				console.log("assets.currentPrice: stooq result", stooq);
-				if (stooq) return stooq;
-			} catch (e1) {
-				console.error("assets.currentPrice: stooq error", e1);
-			}
-			try {
 				console.log("assets.currentPrice: falling back to yahoo");
 				const y = await priceFeedYahoo.getCurrentPrice(t);
 				console.log("assets.currentPrice: yahoo result", y);
@@ -211,18 +201,15 @@ export const assetsRouter = createTRPCRouter({
 				asset = created;
 			}
 			// Fetch prices (primary -> fallback)
-			let history;
+			let history: any[] = [];
 			try {
 				console.log("assets.sync: fetching history from brapi");
 				history = await priceFeedPrimary.getDailyHistory(t, input.years);
 				console.log("assets.sync: brapi history length", history.length);
 			} catch (err) {
 				console.error("assets.sync: brapi history error", err);
-				console.log("assets.sync: fetching history from stooq");
-				history = await priceFeedFallback.getDailyHistory(t, input.years);
-				console.log("assets.sync: stooq history length", history.length);
 			}
-			if (history.length) {
+			if (history && history.length) {
 				const values = history.map((q) => ({
 					assetId: asset!.id,
 					date: dateToISOString(q.date),
@@ -264,7 +251,7 @@ export const assetsRouter = createTRPCRouter({
 			} catch (err) {
 				console.error("assets.sync: dividends error", err);
 			}
-			return { ok: true, quotes: history.length };
+			return { ok: true, quotes: history?.length ?? 0 };
 		}),
 
 	dy12m: publicProcedure
@@ -351,10 +338,6 @@ export const assetsRouter = createTRPCRouter({
 					const p = await priceFeedPrimary.getCurrentPrice(t);
 					if (p?.price) price = p.price;
 				} catch { }
-				if (price == null) {
-					const s = await priceFeedFallback.getCurrentPrice(t);
-					if (s?.price) price = s.price;
-				}
 				if (price == null) {
 					const y = await priceFeedYahoo.getCurrentPrice(t);
 					if (y?.price) price = y.price;

@@ -89,7 +89,7 @@ export const positionsRouter = createTRPCRouter({
 			}
 
 			// Dividends in period
-			const cutoffString = cutoff.toISOString().split('T')[0]; // Convert Date to YYYY-MM-DD string
+			const cutoffString = cutoff.toISOString().split('T')[0]!; // Convert Date to YYYY-MM-DD string
 			const divs = await ctx.db
 				.select()
 				.from(dividends)
