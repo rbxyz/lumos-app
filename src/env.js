@@ -12,6 +12,9 @@ export const env = createEnv({
 			.enum(["development", "test", "production"])
 			.default("development"),
 		BRAPI_TOKEN: z.string().optional(),
+		BRAPI_DAILY_LIMIT: z
+			.preprocess((v) => (v != null && v !== "" ? Number(v) : undefined), z.number().int().positive())
+			.optional(),
 	},
 
 	/**
@@ -31,6 +34,7 @@ export const env = createEnv({
 		DATABASE_URL: process.env.DATABASE_URL,
 		NODE_ENV: process.env.NODE_ENV,
 		BRAPI_TOKEN: process.env.BRAPI_TOKEN,
+		BRAPI_DAILY_LIMIT: process.env.BRAPI_DAILY_LIMIT,
 		// NEXT_PUBLIC_CLIENTVAR: process.env.NEXT_PUBLIC_CLIENTVAR,
 	},
 	/**

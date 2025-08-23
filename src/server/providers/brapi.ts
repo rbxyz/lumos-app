@@ -1,11 +1,12 @@
 import { env } from "~/env";
-import type { IPriceFeed, PriceQuote, IDividendFeed, DividendEvent, ISearchFeed, AssetSuggestion } from "./types";
+import type { IPriceFeed, PriceQuote, IDividendFeed, DividendEvent, ISearchFeed, AssetSuggestion, CurrentPrice } from "./types";
 
 function buildBrapiUrl(path: string, params: Record<string, string | number | undefined>) {
 	const url = new URL(`https://brapi.dev/api/${path}`);
 	for (const [k, v] of Object.entries(params)) {
 		if (v !== undefined) url.searchParams.set(k, String(v));
 	}
+	// Mantém suporte via query param (opcional). Header é preferível e aplicado no fetch.
 	if (env.BRAPI_TOKEN) url.searchParams.set("token", env.BRAPI_TOKEN);
 	return url.toString();
 }
@@ -36,21 +37,45 @@ export class BrapiPriceFeed implements IPriceFeed {
 			range,
 			interval: "1d",
 		});
-		const r = await fetch(url, { next: { revalidate: 3600 } });
+		const r = await fetch(url, { next: { revalidate: 3600 }, headers: env.BRAPI_TOKEN ? { Authorization: `Bearer ${env.BRAPI_TOKEN}` } : undefined });
 		if (!r.ok) throw new Error(`brapi error: ${r.status}`);
 		const json = await r.json();
 		return mapBrapiHistory(json);
+	}
+
+	async getCurrentPrice(ticker: string): Promise<CurrentPrice | null> {
+		const url = buildBrapiUrl(`quote/${encodeURIComponent(ticker)}`, {});
+		const r = await fetch(url, { next: { revalidate: 30 }, headers: env.BRAPI_TOKEN ? { Authorization: `Bearer ${env.BRAPI_TOKEN}` } : undefined });
+		if (!r.ok) return null;
+		const json: any = await r.json();
+		const result = json?.results?.[0];
+		if (!result) return null;
+
+		const price = Number(result.regularMarketPrice ?? result.price ?? result.close ?? result.c ?? 0);
+		const previousClose = Number(result.regularMarketPreviousClose ?? result.previousClose ?? result.regularMarketOpen ?? price);
+		if (!isFinite(price) || price <= 0) return null;
+		const change = price - (isFinite(previousClose) ? previousClose : price);
+		const changePercent = previousClose > 0 ? (change / previousClose) * 100 : 0;
+
+		return {
+			ticker: String(result.symbol ?? ticker).toUpperCase(),
+			price,
+			change,
+			changePercent,
+			volume: result.regularMarketVolume ? Number(result.regularMarketVolume) : undefined,
+			marketCap: result.marketCap ? Number(result.marketCap) : undefined,
+			previousClose: isFinite(previousClose) ? previousClose : undefined,
+		};
 	}
 }
 
 export class BrapiDividendFeed implements IDividendFeed {
 	async getDividends(ticker: string): Promise<DividendEvent[]> {
-		// brapi retorna proventos via endpoint de quote com módulos ou endpoint dedicado
-		// Fallback simples: tentar módulos=income ou dividends; se não houver, retorna vazio
 		const url = buildBrapiUrl(`quote/${encodeURIComponent(ticker)}`, {
-			modules: "incomeStatementHistory,summaryDetail,price,defaultKeyStatistics,calendarEvents",
+			fundamental: "true",
+			dividends: "true",
 		});
-		const r = await fetch(url, { next: { revalidate: 3600 } });
+		const r = await fetch(url, { next: { revalidate: 3600 }, headers: env.BRAPI_TOKEN ? { Authorization: `Bearer ${env.BRAPI_TOKEN}` } : undefined });
 		if (!r.ok) return [];
 		const j: any = await r.json();
 		const res = j?.results?.[0] ?? {};
@@ -74,7 +99,7 @@ export class BrapiDividendFeed implements IDividendFeed {
 export class BrapiSearchFeed implements ISearchFeed {
 	async searchTickers(query: string, limit = 10): Promise<AssetSuggestion[]> {
 		const url = buildBrapiUrl(`quote/list`, { search: query, limit });
-		const r = await fetch(url, { next: { revalidate: 300 } });
+		const r = await fetch(url, { next: { revalidate: 300 }, headers: env.BRAPI_TOKEN ? { Authorization: `Bearer ${env.BRAPI_TOKEN}` } : undefined });
 		if (!r.ok) return [];
 		const j: any = await r.json();
 		const items: any[] = j?.stocks || j?.results || [];

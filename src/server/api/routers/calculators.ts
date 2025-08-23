@@ -39,31 +39,44 @@ export const calculatorsRouter = createTRPCRouter({
 	rf: publicProcedure
 		.input(
 			z.object({
-				tipo: z.enum(["PRE", "CDI", "IPCA"]),
-				taxa: z.number().nonnegative(), // PRE: a.a. ex 0.12; CDI: multiplicador ex 1.1; IPCA: spread a.a. ex 0.06
+				tipo: z.enum(["PRE", "CDI", "IPCA", "LCI", "LCA", "EDUCA"]),
+				taxa: z.number().nonnegative(), // PRE: a.a.; CDI: multiplicador; IPCA/EDUCA: spread a.a.
 				aporteInicial: z.number().nonnegative(),
 				meses: z.number().min(1).max(1200),
 				ipcaMensal: z.number().nonnegative().default(0.004), // 0.4%/m default
 				cdiAnual: z.number().nonnegative().default(0.13),
+				carenciaMeses: z.number().nonnegative().default(0),
 			})
 		)
 		.query(({ input }) => {
-			const t = input.tipo;
 			const n = input.meses;
 			let vf = input.aporteInicial;
-			if (t === "PRE") {
+			if (input.tipo === "PRE") {
 				const i = input.taxa / 12;
 				vf = input.aporteInicial * Math.pow(1 + i, n);
-			} else if (t === "CDI") {
+			} else if (input.tipo === "CDI") {
 				const cdiMensal = Math.pow(1 + input.cdiAnual, 1 / 12) - 1;
 				const i = cdiMensal * input.taxa; // taxa como %CDI (ex.: 1.1 => 110% CDI)
 				vf = input.aporteInicial * Math.pow(1 + i, n);
-			} else if (t === "IPCA") {
+			} else if (input.tipo === "IPCA") {
 				const spreadMensal = Math.pow(1 + input.taxa, 1 / 12) - 1;
 				const ipca = input.ipcaMensal;
 				let v = input.aporteInicial;
 				for (let m = 0; m < n; m++) v *= (1 + ipca) * (1 + spreadMensal);
 				vf = v;
+			} else if (input.tipo === "LCI" || input.tipo === "LCA") {
+				// Isentas de IR: tratar como PRE com taxa efetiva mensal i = taxa/12
+				const i = input.taxa / 12;
+				vf = input.aporteInicial * Math.pow(1 + i, n);
+			} else if (input.tipo === "EDUCA") {
+				// Modelo tipo IPCA+, mas permitir carência simples: sem resgate até carenciaMeses
+				const spreadMensal = Math.pow(1 + input.taxa, 1 / 12) - 1;
+				const ipca = input.ipcaMensal;
+				let v = input.aporteInicial;
+				for (let m = 0; m < n; m++) {
+					v *= (1 + ipca) * (1 + spreadMensal);
+				}
+				vf = v; // carência não altera valor final, mas pode ser usada na UI para bloquear resgate
 			}
 			return { valorFinal: vf };
 		}),

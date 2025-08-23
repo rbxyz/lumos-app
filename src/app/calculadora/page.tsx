@@ -7,12 +7,35 @@ export default function CalculadoraPage() {
 	const [modo, setModo] = useState<"FII" | "RF">("FII");
 
 	return (
-		<main className="min-h-screen bg-gradient-to-b from-[#0b1020] to-[#0b0f19] text-white">
-			<div className="mx-auto max-w-3xl px-4 py-10 space-y-8">
-				<h1 className="text-3xl font-bold">Calculadoras</h1>
-				<div className="flex gap-2">
-					<button onClick={() => setModo("FII")} className={`rounded px-4 py-2 ${modo === "FII" ? "bg-white/20" : "bg-white/10 hover:bg-white/15"}`}>FII</button>
-					<button onClick={() => setModo("RF")} className={`rounded px-4 py-2 ${modo === "RF" ? "bg-white/20" : "bg-white/10 hover:bg-white/15"}`}>Renda Fixa</button>
+		<main className="min-h-screen bg-black">
+			<div className="mx-auto max-w-6xl px-4 py-8 space-y-6 font-mono">
+				<div className="flex items-center gap-3 border border-green-500/30 bg-green-400/5 p-4">
+					<span className="text-green-400 animate-pulse">{">"}</span>
+					<span className="text-green-300">lumos@system:~$</span>
+					<span className="text-green-400">cd /calculators/</span>
+					<span className="text-green-300 animate-pulse ml-2">|</span>
+				</div>
+				<div className="flex gap-4">
+					<button 
+						onClick={() => setModo("FII")} 
+						className={`px-4 py-2 border transition-all ${
+							modo === "FII" 
+								? "border-green-400 bg-green-400/10 text-green-300" 
+								: "border-green-500/30 bg-black text-green-500 hover:bg-green-400/5"
+						}`}
+					>
+						./fii_calculator
+					</button>
+					<button 
+						onClick={() => setModo("RF")} 
+						className={`px-4 py-2 border transition-all ${
+							modo === "RF" 
+								? "border-green-400 bg-green-400/10 text-green-300" 
+								: "border-green-500/30 bg-black text-green-500 hover:bg-green-400/5"
+						}`}
+					>
+						./fixed_income_calc
+					</button>
 				</div>
 				{modo === "FII" ? <CalcFII /> : <CalcRF />}
 			</div>
@@ -43,48 +66,103 @@ function CalcFII() {
 	const yoc = useMemo(() => (q.data ? q.data.yieldOnCostMensal : 0), [q.data]);
 
 	return (
-		<div className="space-y-4 rounded-xl border border-white/10 bg-white/5 p-4">
-			<h2 className="text-xl font-semibold">FII</h2>
-			<div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-				<label className="space-y-1">
-					<div className="text-sm opacity-80">Preço atual (R$)</div>
-					<input type="number" value={precoAtual} onChange={(e) => setPrecoAtual(Number(e.target.value))} className="w-full rounded bg-white/10 px-3 py-2" />
+		<div className="border border-green-500/30 bg-black p-4">
+			<div className="flex items-center gap-2 border-b border-green-500/30 pb-2 mb-4">
+				<span className="text-green-400">{">"}</span>
+				<span className="text-green-300">./fii_calculator</span>
+				<span className="text-green-500">--interactive</span>
+				<span className="text-green-300 animate-pulse ml-2">|</span>
+			</div>
+			<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+				<label className="space-y-2">
+					<div className="text-green-500 text-sm"># Preço atual (R$)</div>
+					<input 
+						type="number" 
+						value={precoAtual} 
+						onChange={(e) => setPrecoAtual(Number(e.target.value))} 
+						className="w-full bg-black border border-green-500/30 px-3 py-2 outline-none focus:border-green-400 text-green-300 placeholder-green-500/60"
+					/>
 				</label>
-				<label className="space-y-1">
-					<div className="text-sm opacity-80">Dividendo base (R$/cota/mês)</div>
-					<input type="number" step="0.01" value={divBase} onChange={(e) => setDivBase(Number(e.target.value))} className="w-full rounded bg-white/10 px-3 py-2" />
+				<label className="space-y-2">
+					<div className="text-green-500 text-sm"># Dividendo base (R$/cota/mês)</div>
+					<input 
+						type="number" 
+						step="0.01" 
+						value={divBase} 
+						onChange={(e) => setDivBase(Number(e.target.value))} 
+						className="w-full bg-black border border-green-500/30 px-3 py-2 outline-none focus:border-green-400 text-green-300 placeholder-green-500/60"
+					/>
 				</label>
-				<label className="space-y-1">
-					<div className="text-sm opacity-80">Meses</div>
-					<input type="number" value={meses} onChange={(e) => setMeses(Number(e.target.value))} className="w-full rounded bg-white/10 px-3 py-2" />
+				<label className="space-y-2">
+					<div className="text-green-500 text-sm"># Período (meses)</div>
+					<input 
+						type="number" 
+						value={meses} 
+						onChange={(e) => setMeses(Number(e.target.value))} 
+						className="w-full bg-black border border-green-500/30 px-3 py-2 outline-none focus:border-green-400 text-green-300 placeholder-green-500/60"
+					/>
 				</label>
-				<label className="space-y-1">
-					<div className="text-sm opacity-80">Cenário</div>
-					<select value={cenario} onChange={(e) => setCenario(e.target.value as any)} className="w-full rounded bg-white/10 px-3 py-2">
-						<option value="conservador">Conservador</option>
-						<option value="base">Base</option>
-						<option value="otimista">Otimista</option>
+				<label className="space-y-2">
+					<div className="text-green-500 text-sm"># Cenário</div>
+					<select 
+						value={cenario} 
+						onChange={(e) => setCenario(e.target.value as any)} 
+						className="w-full bg-black border border-green-500/30 px-3 py-2 outline-none focus:border-green-400 text-green-300"
+					>
+						<option value="conservador">[CONSERVADOR] 90% rendimento</option>
+						<option value="base">[BASE] 100% rendimento</option>
+						<option value="otimista">[OTIMISTA] 110% rendimento</option>
 					</select>
 				</label>
-				<label className="space-y-1">
-					<div className="text-sm opacity-80">Reinvestir proventos</div>
-					<input type="checkbox" checked={reinvestir} onChange={(e) => setReinvestir(e.target.checked)} />
+				<label className="space-y-2">
+					<div className="text-green-500 text-sm"># Reinvestir proventos</div>
+					<div className="flex items-center gap-2">
+						<input 
+							type="checkbox" 
+							checked={reinvestir} 
+							onChange={(e) => setReinvestir(e.target.checked)} 
+							className="accent-green-400"
+						/>
+						<span className="text-green-300">{reinvestir ? "[ENABLED]" : "[DISABLED]"}</span>
+					</div>
 				</label>
-				<label className="space-y-1">
-					<div className="text-sm opacity-80">Contribuição mensal (R$)</div>
-					<input type="number" value={contrib} onChange={(e) => setContrib(Number(e.target.value))} className="w-full rounded bg-white/10 px-3 py-2" />
+				<label className="space-y-2">
+					<div className="text-green-500 text-sm"># Contribuição mensal (R$)</div>
+					<input 
+						type="number" 
+						value={contrib} 
+						onChange={(e) => setContrib(Number(e.target.value))} 
+						className="w-full bg-black border border-green-500/30 px-3 py-2 outline-none focus:border-green-400 text-green-300 placeholder-green-500/60"
+					/>
 				</label>
-				<label className="space-y-1">
-					<div className="text-sm opacity-80">Qtd inicial (cotas)</div>
-					<input type="number" value={qtdInicial} onChange={(e) => setQtdInicial(Number(e.target.value))} className="w-full rounded bg-white/10 px-3 py-2" />
+				<label className="space-y-2">
+					<div className="text-green-500 text-sm"># Quantidade inicial (cotas)</div>
+					<input 
+						type="number" 
+						value={qtdInicial} 
+						onChange={(e) => setQtdInicial(Number(e.target.value))} 
+						className="w-full bg-black border border-green-500/30 px-3 py-2 outline-none focus:border-green-400 text-green-300 placeholder-green-500/60"
+					/>
 				</label>
 			</div>
-			<div className="rounded bg-white/10 p-3">
-				{q.isLoading ? "Calculando..." : (
-					<div className="grid grid-cols-3 gap-2 text-center">
-						<div><div className="text-sm opacity-80">Valor final</div><div className="text-xl font-bold">R$ {q.data?.valorFinal.toFixed(2)}</div></div>
-						<div><div className="text-sm opacity-80">Cotas</div><div className="text-xl font-bold">{q.data?.qtd}</div></div>
-						<div><div className="text-sm opacity-80">Yield-on-cost mensal</div><div className="text-xl font-bold">{(yoc * 100).toFixed(2)}%</div></div>
+			<div className="border border-green-500/30 bg-green-400/5 p-4 mt-4">
+				<div className="text-green-400 text-sm mb-2">[OUTPUT]</div>
+				{q.isLoading ? (
+					<div className="text-green-500">[PROCESSING...]</div>
+				) : (
+					<div className="grid grid-cols-3 gap-4 text-center">
+						<div>
+							<div className="text-green-500 text-xs">VALOR_FINAL</div>
+							<div className="text-lg font-bold text-green-300">R$ {q.data?.valorFinal.toFixed(2)}</div>
+						</div>
+						<div>
+							<div className="text-green-500 text-xs">COTAS_TOTAL</div>
+							<div className="text-lg font-bold text-green-300">{q.data?.qtd}</div>
+						</div>
+						<div>
+							<div className="text-green-500 text-xs">YOC_MENSAL</div>
+							<div className="text-lg font-bold text-green-300">{(yoc * 100).toFixed(2)}%</div>
+						</div>
 					</div>
 				)}
 			</div>
@@ -93,51 +171,121 @@ function CalcFII() {
 }
 
 function CalcRF() {
-	const [tipo, setTipo] = useState<"PRE" | "CDI" | "IPCA">("PRE");
+	const [tipo, setTipo] = useState<"PRE" | "CDI" | "IPCA" | "LCI" | "LCA" | "EDUCA">("PRE");
 	const [taxa, setTaxa] = useState(0.12);
 	const [aporte, setAporte] = useState(1000);
 	const [meses, setMeses] = useState(24);
 	const [ipca, setIpca] = useState(0.004);
 	const [cdi, setCdi] = useState(0.13);
+	const [carencia, setCarencia] = useState(0);
 
-	const q = api.calculators.rf.useQuery({ tipo, taxa, aporteInicial: aporte, meses, ipcaMensal: ipca, cdiAnual: cdi });
+	const q = api.calculators.rf.useQuery({ tipo, taxa, aporteInicial: aporte, meses, ipcaMensal: ipca, cdiAnual: cdi, carenciaMeses: carencia });
 
 	return (
-		<div className="space-y-4 rounded-xl border border-white/10 bg-white/5 p-4">
-			<h2 className="text-xl font-semibold">Renda Fixa</h2>
-			<div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-				<label className="space-y-1">
-					<div className="text-sm opacity-80">Tipo</div>
-					<select value={tipo} onChange={(e) => setTipo(e.target.value as any)} className="w-full rounded bg-white/10 px-3 py-2">
-						<option value="PRE">Prefixado</option>
-						<option value="CDI">Pós CDI (%CDI)</option>
-						<option value="IPCA">IPCA+spread</option>
+		<div className="border border-green-500/30 bg-black p-4">
+			<div className="flex items-center gap-2 border-b border-green-500/30 pb-2 mb-4">
+				<span className="text-green-400">{">"}</span>
+				<span className="text-green-300">./fixed_income_calc</span>
+				<span className="text-green-500">--interactive</span>
+				<span className="text-green-300 animate-pulse ml-2">|</span>
+			</div>
+			<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+				<label className="space-y-2">
+					<div className="text-green-500 text-sm"># Tipo de Investimento</div>
+					<select 
+						value={tipo} 
+						onChange={(e) => setTipo(e.target.value as any)} 
+						className="w-full bg-black border border-green-500/30 px-3 py-2 outline-none focus:border-green-400 text-green-300"
+					>
+						<option value="PRE">[PRE] Prefixado</option>
+						<option value="CDI">[CDI] Pós CDI (%CDI)</option>
+						<option value="IPCA">[IPCA] IPCA+spread</option>
+						<option value="LCI">[LCI] LCI (isenta IR)</option>
+						<option value="LCA">[LCA] LCA (isenta IR)</option>
+						<option value="EDUCA">[EDUCA] EDUCA+ (IPCA+)</option>
 					</select>
 				</label>
-				<label className="space-y-1">
-					<div className="text-sm opacity-80">Taxa</div>
-					<input type="number" step="0.0001" value={taxa} onChange={(e) => setTaxa(Number(e.target.value))} className="w-full rounded bg-white/10 px-3 py-2" />
+				<label className="space-y-2">
+					<div className="text-green-500 text-sm"># Taxa</div>
+					<input 
+						type="number" 
+						step="0.0001" 
+						value={taxa} 
+						onChange={(e) => setTaxa(Number(e.target.value))} 
+						className="w-full bg-black border border-green-500/30 px-3 py-2 outline-none focus:border-green-400 text-green-300 placeholder-green-500/60"
+					/>
 				</label>
-				<label className="space-y-1">
-					<div className="text-sm opacity-80">Aporte inicial (R$)</div>
-					<input type="number" value={aporte} onChange={(e) => setAporte(Number(e.target.value))} className="w-full rounded bg-white/10 px-3 py-2" />
+				<label className="space-y-2">
+					<div className="text-green-500 text-sm"># Aporte inicial (R$)</div>
+					<input 
+						type="number" 
+						value={aporte} 
+						onChange={(e) => setAporte(Number(e.target.value))} 
+						className="w-full bg-black border border-green-500/30 px-3 py-2 outline-none focus:border-green-400 text-green-300 placeholder-green-500/60"
+					/>
 				</label>
-				<label className="space-y-1">
-					<div className="text-sm opacity-80">Meses</div>
-					<input type="number" value={meses} onChange={(e) => setMeses(Number(e.target.value))} className="w-full rounded bg-white/10 px-3 py-2" />
+				<label className="space-y-2">
+					<div className="text-green-500 text-sm"># Período (meses)</div>
+					<input 
+						type="number" 
+						value={meses} 
+						onChange={(e) => setMeses(Number(e.target.value))} 
+						className="w-full bg-black border border-green-500/30 px-3 py-2 outline-none focus:border-green-400 text-green-300 placeholder-green-500/60"
+					/>
 				</label>
-				<label className="space-y-1">
-					<div className="text-sm opacity-80">IPCA mensal (ex 0.004)</div>
-					<input type="number" step="0.0001" value={ipca} onChange={(e) => setIpca(Number(e.target.value))} className="w-full rounded bg-white/10 px-3 py-2" />
-				</label>
-				<label className="space-y-1">
-					<div className="text-sm opacity-80">CDI anual (ex 0.13)</div>
-					<input type="number" step="0.0001" value={cdi} onChange={(e) => setCdi(Number(e.target.value))} className="w-full rounded bg-white/10 px-3 py-2" />
-				</label>
+				{(tipo === "IPCA" || tipo === "EDUCA") && (
+					<label className="space-y-2">
+						<div className="text-green-500 text-sm"># IPCA mensal (%)</div>
+						<input 
+							type="number" 
+							step="0.0001" 
+							value={ipca} 
+							onChange={(e) => setIpca(Number(e.target.value))} 
+							className="w-full bg-black border border-green-500/30 px-3 py-2 outline-none focus:border-green-400 text-green-300 placeholder-green-500/60"
+						/>
+					</label>
+				)}
+				{tipo === "CDI" && (
+					<label className="space-y-2">
+						<div className="text-green-500 text-sm"># CDI anual (%)</div>
+						<input 
+							type="number" 
+							step="0.0001" 
+							value={cdi} 
+							onChange={(e) => setCdi(Number(e.target.value))} 
+							className="w-full bg-black border border-green-500/30 px-3 py-2 outline-none focus:border-green-400 text-green-300 placeholder-green-500/60"
+						/>
+					</label>
+				)}
+				{tipo === "EDUCA" && (
+					<label className="space-y-2">
+						<div className="text-green-500 text-sm"># Carência (meses)</div>
+						<input 
+							type="number" 
+							value={carencia} 
+							onChange={(e) => setCarencia(Number(e.target.value))} 
+							className="w-full bg-black border border-green-500/30 px-3 py-2 outline-none focus:border-green-400 text-green-300 placeholder-green-500/60"
+						/>
+					</label>
+				)}
 			</div>
-			<div className="rounded bg-white/10 p-3">
-				{q.isLoading ? "Calculando..." : (
-					<div className="text-center text-xl font-bold">Valor final: R$ {q.data?.valorFinal.toFixed(2)}</div>
+			<div className="border border-green-500/30 bg-green-400/5 p-4 mt-4">
+				<div className="text-green-400 text-sm mb-2">[OUTPUT]</div>
+				{q.isLoading ? (
+					<div className="text-green-500">[PROCESSING...]</div>
+				) : (
+					<div>
+						<div className="text-2xl font-bold text-green-300">R$ {q.data?.valorFinal.toFixed(2)}</div>
+						<div className="text-green-500 text-sm mt-1">
+							Rendimento: R$ {((q.data?.valorFinal ?? 0) - aporte).toFixed(2)} 
+							({(((q.data?.valorFinal ?? 0) / aporte - 1) * 100).toFixed(2)}%)
+						</div>
+						{tipo === "EDUCA" && carencia > 0 && (
+							<div className="text-yellow-400 text-xs mt-2">
+								[WARNING] Carência de {carencia} meses
+							</div>
+						)}
+					</div>
 				)}
 			</div>
 		</div>

@@ -1,0 +1,1 @@
+// Este arquivo foi removido - funcionalidade movida para page.tsx

@@ -1,29 +1,55 @@
-# Create T3 App
+# Lumos App
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+Aplicação para gestão de investimentos com funcionalidades de análise de ativos e carteiras.
 
-## What's next? How do I make an app with this?
+## Funcionalidades
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+### AssetQuickActions
+- **Registrar ativo**: Cadastra um novo ativo no sistema
+- **Sync histórico**: Sincroniza dados históricos de preços e dividendos
+- **Salvar fundo**: Salva um fundo com preço atual de mercado (dados de teste)
+- **DY 12m**: Calcula e exibe o dividend yield dos últimos 12 meses
+- **Sugestões**: Sistema de autocompletar para tickers de ativos
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
+### Endpoints de API
 
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Drizzle](https://orm.drizzle.team)
-- [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+#### Assets
+- `POST /api/trpc/assets.register` - Registra um novo ativo
+- `POST /api/trpc/assets.sync` - Sincroniza dados históricos
+- `GET /api/trpc/assets.currentPrice` - Obtém preço atual de mercado
+- `GET /api/trpc/assets.testPrice` - Endpoint de teste com dados mockados
+- `GET /api/trpc/assets.dy12m` - Calcula dividend yield 12 meses
+- `GET /api/trpc/assets.suggest` - Sugestões de tickers
+- `GET /api/trpc/assets.list` - Lista todos os ativos
 
-## Learn More
+#### Teste de Preços
+- `GET /api/test-price/[ticker]` - Endpoint de teste que retorna dados JSON mockados
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+## Como usar
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+1. **Digite um ticker** (ex: HGLG11, PETR4)
+2. **Visualize o preço atual** (dados de teste com atualização a cada 30s)
+3. **Clique em "Salvar Fundo"** para registrar o ativo com preço atual
+4. **Use "Sync histórico"** para baixar dados históricos completos
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+## Tecnologias
 
-## How do I deploy this?
+- Next.js 14
+- tRPC
+- Drizzle ORM
+- PostgreSQL
+- Tailwind CSS
+- TypeScript
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+## Desenvolvimento
+
+```bash
+npm install
+npm run dev
+```
+
+## Banco de Dados
+
+```bash
+./start-database.sh
+```

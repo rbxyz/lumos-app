@@ -9,6 +9,16 @@ export interface PriceQuote {
 	volume?: number | null;
 }
 
+export interface CurrentPrice {
+	ticker: string;
+	price: number;
+	change: number;
+	changePercent: number;
+	volume?: number;
+	marketCap?: number;
+	previousClose?: number;
+}
+
 export interface DividendEvent {
 	date: Date;
 	valuePerShare: number;
@@ -17,6 +27,7 @@ export interface DividendEvent {
 
 export interface IPriceFeed {
 	getDailyHistory(ticker: string, years: number): Promise<PriceQuote[]>;
+	getCurrentPrice(ticker: string): Promise<CurrentPrice | null>;
 }
 
 export interface IDividendFeed {

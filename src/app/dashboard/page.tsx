@@ -1,26 +1,18 @@
-import { AssetQuickActions } from "~/app/_components/AssetQuickActions";
-import { AssetList } from "~/app/_components/AssetList";
-import { HydrateClient } from "~/trpc/server";
+import { api } from "~/trpc/server";
+import DashboardPage from "./page.client";
 
-export default async function DashboardPage() {
-	return (
-		<HydrateClient>
-			<main className="min-h-screen bg-gradient-to-b from-[#0b1020] to-[#0b0f19] text-white">
-				<div className="mx-auto max-w-5xl px-4 py-10 space-y-8">
-					<h1 className="text-3xl font-bold">Dashboard</h1>
-					<AssetQuickActions />
+export default async function DashboardPageWrapper() {
+	const qc = await api.assets.quickSummary();
+	const pl = qc.mtmTotal - qc.investedTotal;
+	const plPercent = qc.investedTotal > 0 ? (pl / qc.investedTotal) * 100 : 0;
 
-					<div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-						<div className="rounded-xl border border-white/10 bg-white/5 p-4">Patrimônio (em breve)</div>
-						<div className="rounded-xl border border-white/10 bg-white/5 p-4">P&L (em breve)</div>
-						<div className="rounded-xl border border-white/10 bg-white/5 p-4">DY por ativo (em breve)</div>
-					</div>
+	const dashboardData = {
+		investedTotal: qc.investedTotal,
+		mtmTotal: qc.mtmTotal,
+		pl: pl,
+		plPercent: plPercent,
+		items: qc.items
+	};
 
-					<AssetList />
-				</div>
-			</main>
-		</HydrateClient>
-	);
+	return <DashboardPage data={dashboardData} />;
 }
-
-
